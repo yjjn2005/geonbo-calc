@@ -344,7 +344,7 @@
   <section class="panel" id="panel-region">
     <div class="card">
       <h2>지역가입자 건강보험료</h2>
-      <p class="card-desc">세대의 소득을 기준으로 소득보험료를 자동 계산합니다. 재산보험료는 재산등급 점수표(비선형)를 사용하므로, 국민건강보험공단에서 조회한 금액을 함께 입력해 합산합니다.</p>
+      <p class="card-desc">국민건강보험법 시행령 별표4 재산등급별 점수표(60등급)를 반영해 소득보험료·재산보험료를 모두 자동 계산합니다.</p>
 
       <div class="field">
         <label>연간 이자소득 + 배당소득(금융소득 합계)</label>
@@ -377,10 +377,29 @@
         <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="r_etc" placeholder="0"></div>
       </div>
 
+      <h3 style="font-size:12.5px;color:var(--navy);margin:18px 0 10px;border-top:1px solid var(--line);padding-top:14px;">재산 정보</h3>
+
       <div class="field">
-        <label>국민건강보험공단 조회 재산보험료(월, 선택)</label>
-        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="r_propPrem" placeholder="0"></div>
-        <div class="hint">nhis.or.kr 또는 The건강보험 앱 &gt; 보험료 조회에서 확인한 재산보험료를 입력하면 합산됩니다. 비워두면 소득보험료만 계산됩니다.</div>
+        <label>재산세 과세표준 합계(주택·건물·토지·선박·항공기)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="r_propTax" placeholder="0"></div>
+        <div class="hint">재산세 고지서상 과세표준액(공시가격의 60% 수준)을 그대로 입력하세요.</div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>전세보증금 합계</label>
+          <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="r_jeonse" placeholder="0"></div>
+          <div class="hint">30%만 반영</div>
+        </div>
+        <div class="field">
+          <label>월세보증금</label>
+          <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="r_wolseDeposit" placeholder="0"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>월세(월세액)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="r_wolseRent" placeholder="0"></div>
+        <div class="hint">(보증금 + 월세×12÷2.5%) × 30%로 환산 후 재산에 합산됩니다.</div>
       </div>
 
       <button class="btn-calc" onclick="calcRegion()">지역가입자 건보료 계산</button>
@@ -392,13 +411,15 @@
           <div class="result-line"><span class="lbl">임대소득금액(필요경비 차감후)</span><span class="val" id="r_rentVal">-</span></div>
           <div class="result-line"><span class="lbl">연간 반영 합산소득</span><span class="val" id="r_sumVal">-</span></div>
           <div class="result-line"><span class="lbl">소득보험료(월)</span><span class="val" id="r_incPrem">-</span></div>
-          <div class="result-line"><span class="lbl">재산보험료(월, 입력값)</span><span class="val" id="r_propVal">-</span></div>
-          <div class="result-line"><span class="lbl">건강보험료 합계(월, 하한 적용)</span><span class="val" id="r_hIns">-</span></div>
+          <div class="result-line"><span class="lbl">재산 합산액(공제 후)</span><span class="val" id="r_propNet">-</span></div>
+          <div class="result-line"><span class="lbl">재산등급 / 점수</span><span class="val" id="r_propGrade">-</span></div>
+          <div class="result-line"><span class="lbl">재산보험료(월)</span><span class="val" id="r_propVal">-</span></div>
+          <div class="result-line"><span class="lbl">건강보험료 합계(월)</span><span class="val" id="r_hIns">-</span></div>
           <div class="result-line"><span class="lbl">장기요양보험료(월)</span><span class="val" id="r_ltcVal">-</span></div>
           <div class="result-line total"><span class="lbl">월 총 납부액</span><span class="val" id="r_totalVal">-</span></div>
         </div>
       </div>
-      <div class="note-box">소득보험료는 연 ₩3,360,000 이하 세대에 0원(세대 전체 하한 ₩20,160 적용)으로 처리하며, 재산보험료는 공단 조회값을 그대로 합산하는 참고용 계산입니다. 정확한 고지금액은 국민건강보험공단(<a href="https://www.nhis.or.kr" target="_blank">nhis.or.kr</a> · 1577-1000)에서 확인하시기 바랍니다.</div>
+      <div class="note-box">소득보험료는 연 ₩3,360,000 이하 세대에 하한액(₩20,160)이 고정 적용되고, 재산이 있으면 그 위에 재산보험료가 더해집니다(시행령 별표4). 재산보험료는 법정 60등급 점수표(1등급 22점~60등급 2,341점) × ₩211.5로 계산됩니다. 자동차 점수는 2024년 2월 부과기준에서 폐지되어 반영하지 않습니다. 실제 고지금액은 국민건강보험공단(<a href="https://www.nhis.or.kr" target="_blank">nhis.or.kr</a> · 1577-1000)에서 최종 확인하시기 바랍니다.</div>
     </div>
   </section>
 
@@ -484,6 +505,32 @@
   const OUTSIDE_INCOME_DEDUCT = 20000000;
   const REGION_MIN_INCOME = 3360000;
   const REGION_FLOOR = 20160;
+  const PROP_POINT_VALUE = 211.5;
+  const PROP_DEDUCT = 100000000;
+
+  // 재산등급별 점수표 (국민건강보험법 시행령 별표4, 60등급) — [초과(만원), 이하(만원), 점수]
+  const PROP_TABLE = [
+    [-Infinity,450,22],[450,900,44],[900,1350,66],[1350,1800,97],[1800,2250,122],
+    [2250,2700,146],[2700,3150,171],[3150,3600,195],[3600,4050,219],[4050,4500,244],
+    [4500,5020,268],[5020,5590,294],[5590,6220,320],[6220,6930,344],[6930,7710,365],
+    [7710,8590,386],[8590,9570,412],[9570,10700,439],[10700,11900,465],[11900,13300,490],
+    [13300,14800,516],[14800,16400,535],[16400,18300,559],[18300,20400,586],[20400,22700,611],
+    [22700,25300,637],[25300,28100,659],[28100,31300,681],[31300,34900,706],[34900,38800,731],
+    [38800,43200,757],[43200,48100,785],[48100,53600,812],[53600,59700,841],[59700,66500,881],
+    [66500,74000,921],[74000,82400,961],[82400,91800,1001],[91800,103000,1041],[103000,114000,1091],
+    [114000,127000,1141],[127000,142000,1191],[142000,158000,1241],[158000,176000,1291],[176000,196000,1341],
+    [196000,218000,1391],[218000,242000,1451],[242000,270000,1511],[270000,300000,1571],[300000,330000,1641],
+    [330000,363000,1711],[363000,399300,1781],[399300,439230,1851],[439230,483153,1921],[483153,531468,1991],
+    [531468,584615,2061],[584615,643077,2131],[643077,707385,2201],[707385,778124,2271],[778124,Infinity,2341]
+  ];
+  function propertyGrade(amountWon){
+    const manwon = amountWon / 10000;
+    for(let i=0;i<PROP_TABLE.length;i++){
+      const [lo,hi,score] = PROP_TABLE[i];
+      if(manwon <= hi) return {grade:i+1, score};
+    }
+    return {grade:60, score:2341};
+  }
 
   // ---------- helpers ----------
   function num(id){
@@ -594,20 +641,34 @@
     const rentReg = document.getElementById('r_rentReg').checked;
     const pension = num('r_pension');
     const etc = num('r_etc');
-    const propPrem = num('r_propPrem');
+    const propTax = num('r_propTax');
+    const jeonse = num('r_jeonse');
+    const wolseDeposit = num('r_wolseDeposit');
+    const wolseRent = num('r_wolseRent');
 
+    // 소득 반영
     const finReflected = fin > FIN_THRESHOLD ? fin : 0;
     const rentAmt = rentIncomeAmount(rent, rentReg);
     const sum = finReflected + biz + rentAmt + etc + pension*0.5;
 
-    let incPrem = 0;
-    if(sum > REGION_MIN_INCOME){
+    // 소득보험료: 연 336만원 이하는 하한액(₩20,160) 고정, 초과 시 정률 계산 (시행령 별표4 단서)
+    let incPrem;
+    if(sum <= REGION_MIN_INCOME){
+      incPrem = REGION_FLOOR;
+    } else {
       const monthly = sum / 12;
       incPrem = Math.min(monthly * RATE, INCOME_CAP);
     }
 
-    let healthTotal = Math.max(incPrem + propPrem, REGION_FLOOR);
-    let ltc = healthTotal * LTC_MULT;
+    // 재산 반영: 전세 30%, 월세 환산 후 30%
+    const wolseConverted = wolseDeposit + (wolseRent * 12 / 0.025);
+    const propRaw = propTax + jeonse*0.3 + wolseConverted*0.3;
+    const propNet = Math.max(0, propRaw - PROP_DEDUCT);
+    const {grade, score} = propertyGrade(propNet);
+    const propPrem = score * PROP_POINT_VALUE;
+
+    const healthTotal = incPrem + propPrem;
+    const ltc = healthTotal * LTC_MULT;
 
     document.getElementById('r_finVal').textContent = won(finReflected);
     document.getElementById('r_finbadge').innerHTML = fin > FIN_THRESHOLD
@@ -616,6 +677,8 @@
     document.getElementById('r_rentVal').textContent = won(rentAmt);
     document.getElementById('r_sumVal').textContent = won(sum);
     document.getElementById('r_incPrem').textContent = won(incPrem);
+    document.getElementById('r_propNet').textContent = won(propNet);
+    document.getElementById('r_propGrade').textContent = grade + '등급 / ' + score.toLocaleString('ko-KR') + '점';
     document.getElementById('r_propVal').textContent = won(propPrem);
     document.getElementById('r_hIns').textContent = won(healthTotal);
     document.getElementById('r_ltcVal').textContent = won(ltc);
