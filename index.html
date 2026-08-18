@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 건강보험료 산정 툴 | 직장·지역·소득월액·피부양자</title>
+<style>
+  :root{
+    --navy:#0F2544;
+    --navy-2:#16335e;
+    --gold:#C6A15B;
+    --cream:#F4F1E8;
+    --ink:#1c2430;
+    --muted:#6a7180;
+    --line:#d9dde5;
+    --bg:#f5f6f8;
+    --card:#ffffff;
+    --danger:#a4372f;
+    --danger-bg:#fbecea;
+    --ok:#1f6f4a;
+    --ok-bg:#eaf5ef;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Noto Sans KR","Malgun Gothic",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- header ---------- */
+  header.hero{
+    background:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 60%,var(--navy) 100%);
+    color:#fff;
+    padding:34px 20px 26px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.hero::after{
+    content:"";
+    position:absolute; right:-60px; top:-60px;
+    width:220px; height:220px; border-radius:50%;
+    background:radial-gradient(circle, rgba(198,161,91,0.16), transparent 70%);
+  }
+  .hero-inner{max-width:760px; margin:0 auto; position:relative;}
+  .hero-tag{
+    display:inline-block; border:1px solid var(--gold); color:var(--gold);
+    font-size:11px; letter-spacing:1.5px; padding:3px 10px; border-radius:2px; margin-bottom:14px;
+  }
+  h1.hero-title{ font-size:22px; font-weight:700; margin:0 0 8px; line-height:1.45; }
+  .hero-sub{ font-size:12.5px; color:#cdd8ea; line-height:1.7; max-width:520px; }
+  .hero-rule{ width:36px; height:2px; background:var(--gold); margin:14px 0 10px; }
+
+  /* ---------- tabs ---------- */
+  nav.tabbar{
+    position:sticky; top:0; z-index:20;
+    background:#fff; border-bottom:1px solid var(--line);
+    overflow-x:auto; white-space:nowrap;
+    -webkit-overflow-scrolling:touch;
+  }
+  nav.tabbar::-webkit-scrollbar{display:none;}
+  .tab-row{ display:flex; max-width:760px; margin:0 auto; padding:0 12px; }
+  .tab-btn{
+    flex:0 0 auto;
+    padding:13px 14px 11px; font-size:12.5px; font-weight:600;
+    color:var(--muted); background:none; border:none; cursor:pointer;
+    border-bottom:2.5px solid transparent;
+  }
+  .tab-btn.active{ color:var(--navy); border-bottom-color:var(--gold); }
+
+  main{ max-width:760px; margin:0 auto; padding:18px 16px 60px; }
+  .panel{ display:none; }
+  .panel.active{ display:block; animation:fadein .25s ease; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:8px;
+    padding:18px 16px; margin-bottom:14px;
+  }
+  .card h2{ font-size:14px; color:var(--navy); margin:0 0 4px; }
+  .card .card-desc{ font-size:11.5px; color:var(--muted); margin:0 0 14px; }
+
+  .field{ margin-bottom:13px; }
+  .field label{ display:block; font-size:12px; font-weight:600; color:var(--navy); margin-bottom:5px; }
+  .field .hint{ font-size:10.5px; color:var(--muted); margin-top:4px; }
+  .input-wrap{ position:relative; }
+  .input-wrap .won{
+    position:absolute; left:11px; top:50%; transform:translateY(-50%);
+    color:var(--muted); font-size:13px; pointer-events:none;
+  }
+  input[type=text], input[type=number]{
+    width:100%; padding:10px 12px 10px 26px; font-size:14px;
+    border:1px solid var(--line); border-radius:6px; background:#fbfbfc;
+    font-variant-numeric:tabular-nums;
+  }
+  input[type=text]:focus, input[type=number]:focus{
+    outline:none; border-color:var(--gold); background:#fff;
+  }
+  select{
+    width:100%; padding:10px 12px; font-size:13px; border:1px solid var(--line);
+    border-radius:6px; background:#fbfbfc;
+  }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .check-field{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink); margin-bottom:13px; }
+  .check-field input{ width:16px; height:16px; accent-color:var(--navy); }
+
+  .btn-calc{
+    width:100%; padding:13px; font-size:14px; font-weight:700; color:#fff;
+    background:var(--navy); border:none; border-radius:6px; cursor:pointer;
+    margin-top:4px;
+    transition:background .15s;
+  }
+  .btn-calc:hover{ background:var(--navy-2); }
+
+  .result-box{
+    margin-top:16px; border-radius:8px; overflow:hidden; border:1px solid var(--line);
+    display:none;
+  }
+  .result-box.show{ display:block; }
+  .result-head{
+    background:var(--navy); color:#fff; padding:12px 16px;
+    font-size:12px; letter-spacing:.5px; font-weight:700;
+  }
+  .result-body{ background:var(--cream); padding:14px 16px; }
+  .result-line{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:7px 0; border-bottom:1px dotted #d8cfb8; font-size:12.5px;
+  }
+  .result-line:last-child{ border-bottom:none; }
+  .result-line .lbl{ color:#5a5240; }
+  .result-line .val{ font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; }
+  .result-line.total{ margin-top:4px; padding-top:12px; border-top:1.5px solid var(--gold); border-bottom:none; }
+  .result-line.total .lbl{ font-weight:700; color:var(--navy); font-size:13px; }
+  .result-line.total .val{ font-size:17px; }
+
+  .badge{
+    display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px;
+    border-radius:20px; margin-left:6px;
+  }
+  .badge.on{ background:var(--danger-bg); color:var(--danger); }
+  .badge.off{ background:var(--ok-bg); color:var(--ok); }
+
+  .note-box{
+    background:#fdf6ec; border:1px solid var(--gold); border-radius:6px;
+    padding:10px 13px; font-size:11px; color:#5a4c30; margin-top:12px; line-height:1.65;
+  }
+  .note-box a{ color:var(--navy); }
+
+  .verdict-banner{
+    padding:14px 16px; border-radius:8px; font-size:13.5px; font-weight:700;
+    margin-bottom:14px; display:none;
+  }
+  .verdict-banner.show{ display:block; }
+  .verdict-banner.keep{ background:var(--ok-bg); color:var(--ok); border:1px solid #b6ddc7; }
+  .verdict-banner.lose{ background:var(--danger-bg); color:var(--danger); border:1px solid #eabfba; }
+
+  /* reference tab */
+  .ref-grid{ display:grid; grid-template-columns:1fr; gap:10px; }
+  .ref-item{
+    background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 15px;
+  }
+  .ref-item .ref-amt{ font-size:18px; font-weight:800; color:var(--navy); }
+  .ref-item .ref-title{ font-size:12px; font-weight:700; color:#3a3428; margin-top:2px;}
+  .ref-item .ref-desc{ font-size:11px; color:var(--muted); margin-top:6px; line-height:1.6; }
+
+  table.rate-table{ width:100%; border-collapse:collapse; font-size:11.5px; margin-top:6px; }
+  table.rate-table th{ background:var(--navy); color:#fff; padding:7px 8px; text-align:left; }
+  table.rate-table td{ padding:6px 8px; border-bottom:1px solid var(--line); }
+  table.rate-table td.num{ text-align:right; font-variant-numeric:tabular-nums; font-weight:600; color:var(--navy); }
+
+  footer{
+    text-align:center; font-size:10.5px; color:var(--muted);
+    padding:20px 16px 34px;
+  }
+
+  @media (max-width:420px){
+    .row2{ grid-template-columns:1fr; }
+    h1.hero-title{ font-size:19px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">2026 건강보험료 산정 기준</div>
+    <h1 class="hero-title">국민건강보험료 계산 툴</h1>
+    <div class="hero-rule"></div>
+    <div class="hero-sub">
+      직장가입자 보수월액·소득월액보험료, 지역가입자 건보료, 피부양자 자격 판정을
+      2026년 확정 요율(7.19%)과 금융소득·사적연금 문턱효과를 반영해 계산합니다.
+    </div>
+  </div>
+</header>
+
+<nav class="tabbar">
+  <div class="tab-row" id="tabRow">
+    <button class="tab-btn active" data-tab="ref">기준안내</button>
+    <button class="tab-btn" data-tab="wage">직장가입자</button>
+    <button class="tab-btn" data-tab="income">소득월액보험료</button>
+    <button class="tab-btn" data-tab="region">지역가입자</button>
+    <button class="tab-btn" data-tab="dependent">피부양자 판정</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ===================== 기준안내 ===================== -->
+  <section class="panel active" id="panel-ref">
+    <div class="card">
+      <h2>2026년 3대 핵심 소득 기준액</h2>
+      <p class="card-desc">이 세 기준선을 기준으로 아래 계산기들이 작동합니다.</p>
+      <div class="ref-grid">
+        <div class="ref-item">
+          <div class="ref-amt">₩10,000,000</div>
+          <div class="ref-title">금융소득(이자·배당) 문턱</div>
+          <div class="ref-desc">이 금액 이하면 건보료 산정 소득에서 완전 제외(0원 취급). 1원이라도 초과하면 세전 전액이 합산된다 — 문턱효과.</div>
+        </div>
+        <div class="ref-item">
+          <div class="ref-amt">₩15,000,000</div>
+          <div class="ref-title">사적연금(연금저축·IRP) 한도</div>
+          <div class="ref-desc">이 금액을 초과 인출해 종합과세를 선택해도 건강보험료 부과 대상 자체가 아니다.</div>
+        </div>
+        <div class="ref-item">
+          <div class="ref-amt">₩20,000,000</div>
+          <div class="ref-title">피부양자 &amp; 직장가입자 보수외소득</div>
+          <div class="ref-desc">합산소득이 이 금액을 넘으면 피부양자 자격 박탈. 직장가입자는 초과분에 대해서만 소득월액보험료 추가.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2026년 요율·한도 요약</h2>
+      <table class="rate-table">
+        <tr><th>구분</th><th>2026년 기준</th></tr>
+        <tr><td>건강보험료율</td><td class="num">7.19%</td></tr>
+        <tr><td>근로자 본인 부담률</td><td class="num">3.595%</td></tr>
+        <tr><td>장기요양보험료율(소득 대비)</td><td class="num">0.9448%</td></tr>
+        <tr><td>보수월액보험료 상한(전체) / 본인부담</td><td class="num">₩9,183,480 / ₩4,591,740</td></tr>
+        <tr><td>보수월액보험료 하한(전체) / 본인부담</td><td class="num">₩20,160 / ₩10,080</td></tr>
+        <tr><td>소득월액·지역보험료 상한</td><td class="num">₩4,591,740</td></tr>
+        <tr><td>지역가입자 하한액</td><td class="num">₩20,160</td></tr>
+        <tr><td>지역가입자 재산 기본공제</td><td class="num">₩100,000,000</td></tr>
+        <tr><td>지역가입자 소득 최저기준</td><td class="num">₩3,360,000</td></tr>
+      </table>
+      <div class="note-box">
+        근로소득·공적연금소득은 <b>피부양자 판정 시 100%</b>, <b>지역가입자·직장가입자 소득월액 산정 시 50%</b>만 반영되는 이원화 구조가 적용됩니다. 아래 각 계산기는 이 구분을 자동으로 반영합니다.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 직장가입자 보수월액 ===================== -->
+  <section class="panel" id="panel-wage">
+    <div class="card">
+      <h2>직장가입자 보수월액보험료</h2>
+      <p class="card-desc">매월 지급받는 급여(보수월액) 기준 건강보험료 · 장기요양보험료를 계산합니다.</p>
+
+      <div class="field">
+        <label>월 보수액(급여)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="wageInput" placeholder="예: 5,000,000"></div>
+        <div class="hint">세전 월급여 기준으로 입력하세요.</div>
+      </div>
+
+      <button class="btn-calc" onclick="calcWage()">보수월액보험료 계산</button>
+
+      <div class="result-box" id="wageResult">
+        <div class="result-head">계산 결과</div>
+        <div class="result-body">
+          <div class="result-line"><span class="lbl">건강보험료(전체, 노사합산)</span><span class="val" id="w_full">-</span></div>
+          <div class="result-line"><span class="lbl">건강보험료(근로자 본인 부담)</span><span class="val" id="w_self">-</span></div>
+          <div class="result-line"><span class="lbl">장기요양보험료(전체, 노사합산)</span><span class="val" id="w_ltc_full">-</span></div>
+          <div class="result-line"><span class="lbl">장기요양보험료(근로자 본인 부담)</span><span class="val" id="w_ltc_self">-</span></div>
+          <div class="result-line total"><span class="lbl">본인 월 총 납부액</span><span class="val" id="w_total">-</span></div>
+        </div>
+      </div>
+      <div class="note-box" id="w_capnote" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- ===================== 소득월액보험료 ===================== -->
+  <section class="panel" id="panel-income">
+    <div class="card">
+      <h2>소득월액보험료(직장가입자 보수 외 소득)</h2>
+      <p class="card-desc">급여 외 이자·배당·사업·임대·연금·기타소득이 연 ₩20,000,000을 초과하는 경우, 초과분에 대해 부과되는 보험료입니다.</p>
+
+      <div class="field">
+        <label>연간 이자소득 + 배당소득(금융소득 합계)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="i_fin" placeholder="0"></div>
+        <div class="hint">₩10,000,000 초과 시 전액이, 이하 시 0원으로 반영됩니다(문턱효과).</div>
+      </div>
+
+      <div class="field">
+        <label>연간 사업소득(임대 제외, 필요경비 차감 후)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="i_biz" placeholder="0"></div>
+      </div>
+
+      <div class="field">
+        <label>연간 주택임대 총수입금액</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="i_rent" placeholder="0"></div>
+      </div>
+      <div class="check-field">
+        <input type="checkbox" id="i_rentReg">
+        <label for="i_rentReg" style="margin:0;">등록 임대사업자(지자체+세무서 모두 등록)</label>
+      </div>
+
+      <div class="field">
+        <label>연간 공적연금 수령액(국민연금 등)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="i_pension" placeholder="0"></div>
+        <div class="hint">50%만 반영됩니다(소득평가율).</div>
+      </div>
+
+      <div class="field">
+        <label>연간 추가 근로소득(근로소득공제 후 금액)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="i_wage2" placeholder="0"></div>
+        <div class="hint">50%만 반영됩니다(소득평가율).</div>
+      </div>
+
+      <div class="field">
+        <label>연간 기타소득(필요경비 차감 후)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="i_etc" placeholder="0"></div>
+      </div>
+
+      <button class="btn-calc" onclick="calcIncome()">소득월액보험료 계산</button>
+
+      <div class="result-box" id="incomeResult">
+        <div class="result-head">계산 결과</div>
+        <div class="result-body">
+          <div class="result-line"><span class="lbl">금융소득 반영액<span id="i_finbadge"></span></span><span class="val" id="i_finVal">-</span></div>
+          <div class="result-line"><span class="lbl">임대소득금액(필요경비 차감후)</span><span class="val" id="i_rentVal">-</span></div>
+          <div class="result-line"><span class="lbl">보수 외 종합소득 합계</span><span class="val" id="i_sumVal">-</span></div>
+          <div class="result-line"><span class="lbl">₩20,000,000 초과분</span><span class="val" id="i_excessVal">-</span></div>
+          <div class="result-line"><span class="lbl">소득월액보험료(월)</span><span class="val" id="i_premVal">-</span></div>
+          <div class="result-line"><span class="lbl">장기요양보험료(월)</span><span class="val" id="i_ltcVal">-</span></div>
+          <div class="result-line total"><span class="lbl">월 추가 납부액</span><span class="val" id="i_totalVal">-</span></div>
+        </div>
+      </div>
+      <div class="note-box">사적연금(연금저축·IRP)은 금액·과세방식과 무관하게 이 계산에 포함되지 않습니다.</div>
+    </div>
+  </section>
+
+  <!-- ===================== 지역가입자 ===================== -->
+  <section class="panel" id="panel-region">
+    <div class="card">
+      <h2>지역가입자 건강보험료</h2>
+      <p class="card-desc">세대의 소득을 기준으로 소득보험료를 자동 계산합니다. 재산보험료는 재산등급 점수표(비선형)를 사용하므로, 국민건강보험공단에서 조회한 금액을 함께 입력해 합산합니다.</p>
+
+      <div class="field">
+        <label>연간 이자소득 + 배당소득(금융소득 합계)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="r_fin" placeholder="0"></div>
+        <div class="hint">₩10,000,000 초과 시 전액 반영(문턱효과)</div>
+      </div>
+
+      <div class="field">
+        <label>연간 사업소득(필요경비 차감 후)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="r_biz" placeholder="0"></div>
+      </div>
+
+      <div class="field">
+        <label>연간 주택임대 총수입금액</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="r_rent" placeholder="0"></div>
+      </div>
+      <div class="check-field">
+        <input type="checkbox" id="r_rentReg">
+        <label for="r_rentReg" style="margin:0;">등록 임대사업자</label>
+      </div>
+
+      <div class="field">
+        <label>연간 공적연금 수령액</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="r_pension" placeholder="0"></div>
+        <div class="hint">50%만 반영</div>
+      </div>
+
+      <div class="field">
+        <label>연간 기타소득(필요경비 차감 후)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="r_etc" placeholder="0"></div>
+      </div>
+
+      <div class="field">
+        <label>국민건강보험공단 조회 재산보험료(월, 선택)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="r_propPrem" placeholder="0"></div>
+        <div class="hint">nhis.or.kr 또는 The건강보험 앱 &gt; 보험료 조회에서 확인한 재산보험료를 입력하면 합산됩니다. 비워두면 소득보험료만 계산됩니다.</div>
+      </div>
+
+      <button class="btn-calc" onclick="calcRegion()">지역가입자 건보료 계산</button>
+
+      <div class="result-box" id="regionResult">
+        <div class="result-head">계산 결과</div>
+        <div class="result-body">
+          <div class="result-line"><span class="lbl">금융소득 반영액<span id="r_finbadge"></span></span><span class="val" id="r_finVal">-</span></div>
+          <div class="result-line"><span class="lbl">임대소득금액(필요경비 차감후)</span><span class="val" id="r_rentVal">-</span></div>
+          <div class="result-line"><span class="lbl">연간 반영 합산소득</span><span class="val" id="r_sumVal">-</span></div>
+          <div class="result-line"><span class="lbl">소득보험료(월)</span><span class="val" id="r_incPrem">-</span></div>
+          <div class="result-line"><span class="lbl">재산보험료(월, 입력값)</span><span class="val" id="r_propVal">-</span></div>
+          <div class="result-line"><span class="lbl">건강보험료 합계(월, 하한 적용)</span><span class="val" id="r_hIns">-</span></div>
+          <div class="result-line"><span class="lbl">장기요양보험료(월)</span><span class="val" id="r_ltcVal">-</span></div>
+          <div class="result-line total"><span class="lbl">월 총 납부액</span><span class="val" id="r_totalVal">-</span></div>
+        </div>
+      </div>
+      <div class="note-box">소득보험료는 연 ₩3,360,000 이하 세대에 0원(세대 전체 하한 ₩20,160 적용)으로 처리하며, 재산보험료는 공단 조회값을 그대로 합산하는 참고용 계산입니다. 정확한 고지금액은 국민건강보험공단(<a href="https://www.nhis.or.kr" target="_blank">nhis.or.kr</a> · 1577-1000)에서 확인하시기 바랍니다.</div>
+    </div>
+  </section>
+
+  <!-- ===================== 피부양자 판정 ===================== -->
+  <section class="panel" id="panel-dependent">
+    <div class="card">
+      <h2>피부양자 자격 판정</h2>
+      <p class="card-desc">인적요건 충족을 전제로, 소득·재산 요건만으로 피부양자 자격 유지 여부를 판정합니다.</p>
+
+      <div class="field">
+        <label>연간 이자소득 + 배당소득(금융소득 합계)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="d_fin" placeholder="0"></div>
+        <div class="hint">₩10,000,000 초과 시 전액 반영</div>
+      </div>
+
+      <div class="field">
+        <label>연간 사업소득(필요경비 차감 후)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="d_biz" placeholder="0"></div>
+        <div class="hint">사업자등록이 있다면 1원이라도 발생 시 자격이 박탈됩니다.</div>
+      </div>
+
+      <div class="field">
+        <label>연간 주택임대 총수입금액</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="d_rent" placeholder="0"></div>
+      </div>
+      <div class="check-field">
+        <input type="checkbox" id="d_rentReg">
+        <label for="d_rentReg" style="margin:0;">등록 임대사업자</label>
+      </div>
+
+      <div class="field">
+        <label>연간 근로소득(근로소득공제 후 금액)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="d_wage" placeholder="0"></div>
+        <div class="hint">피부양자 판정에서는 100% 전액 반영됩니다.</div>
+      </div>
+
+      <div class="field">
+        <label>연간 공적연금 수령액</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="d_pension" placeholder="0"></div>
+        <div class="hint">피부양자 판정에서는 100% 전액 반영됩니다.</div>
+      </div>
+
+      <div class="field">
+        <label>연간 기타소득(필요경비 차감 후)</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="d_etc" placeholder="0"></div>
+      </div>
+
+      <div class="field">
+        <label>재산세 과세표준 합계액</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="d_prop" placeholder="0"></div>
+      </div>
+
+      <button class="btn-calc" onclick="calcDependent()">피부양자 자격 판정</button>
+
+      <div class="verdict-banner" id="d_verdict"></div>
+
+      <div class="result-box" id="dependentResult">
+        <div class="result-head">판정 근거</div>
+        <div class="result-body">
+          <div class="result-line"><span class="lbl">금융소득 반영액<span id="d_finbadge"></span></span><span class="val" id="d_finVal">-</span></div>
+          <div class="result-line"><span class="lbl">임대소득금액(필요경비 차감후)</span><span class="val" id="d_rentVal">-</span></div>
+          <div class="result-line"><span class="lbl">합산소득(100% 반영)</span><span class="val" id="d_sumVal">-</span></div>
+          <div class="result-line"><span class="lbl">소득 요건(₩20,000,000 이하)</span><span class="val" id="d_incomeCheck">-</span></div>
+          <div class="result-line"><span class="lbl">재산 요건</span><span class="val" id="d_propCheck">-</span></div>
+        </div>
+      </div>
+      <div class="note-box">사적연금(연금저축·IRP)·절세계좌(ISA 등) 내 운용수익은 금액과 무관하게 판정 대상에서 제외됩니다. 부부 중 1인이 탈락하면 배우자도 본인 요건과 무관하게 동반 탈락합니다.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>2026년 국민건강보험 확정 요율 기준 · 실제 고지금액은 국민건강보험공단(1577-1000)에서 최종 확인하시기 바랍니다.</footer>
+
+<script>
+  // ---------- constants ----------
+  const RATE = 0.0719;
+  const LTC_MULT = 0.009448 / 0.0719; // 13.14...%
+  const WAGE_CAP_SELF = 4591740, WAGE_CAP_FULL = 9183480;
+  const WAGE_FLOOR_SELF = 10080, WAGE_FLOOR_FULL = 20160;
+  const INCOME_CAP = 4591740;
+  const FIN_THRESHOLD = 10000000;
+  const OUTSIDE_INCOME_DEDUCT = 20000000;
+  const REGION_MIN_INCOME = 3360000;
+  const REGION_FLOOR = 20160;
+
+  // ---------- helpers ----------
+  function num(id){
+    const v = document.getElementById(id).value.replace(/[^0-9.-]/g,'');
+    return v === '' ? 0 : parseFloat(v);
+  }
+  function won(n){
+    n = Math.round(n);
+    return '₩' + n.toLocaleString('ko-KR');
+  }
+  function fmtInputs(){
+    document.querySelectorAll('input[type=text][inputmode=numeric]').forEach(inp=>{
+      inp.addEventListener('input', e=>{
+        let raw = e.target.value.replace(/[^0-9]/g,'');
+        e.target.value = raw === '' ? '' : parseInt(raw,10).toLocaleString('ko-KR');
+      });
+    });
+  }
+  fmtInputs();
+
+  function rentIncomeAmount(income, registered){
+    if(income <= 0) return 0;
+    let deducted = registered ? income*0.6 : income*0.5;
+    let basicDeduct = registered ? 4000000 : 2000000;
+    let result = income - deducted - basicDeduct;
+    return Math.max(0, result);
+  }
+
+  // ---------- tabs ----------
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+
+  // ---------- 직장가입자 보수월액 ----------
+  function calcWage(){
+    const wage = num('wageInput');
+    let temp = wage * RATE * 0.5;
+    let self = Math.min(Math.max(temp, WAGE_FLOOR_SELF), WAGE_CAP_SELF);
+    let full = self * 2;
+    let ltcSelf = self * LTC_MULT;
+    let ltcFull = full * LTC_MULT;
+
+    document.getElementById('w_full').textContent = won(full);
+    document.getElementById('w_self').textContent = won(self);
+    document.getElementById('w_ltc_full').textContent = won(ltcFull);
+    document.getElementById('w_ltc_self').textContent = won(ltcSelf);
+    document.getElementById('w_total').textContent = won(self + ltcSelf);
+    document.getElementById('wageResult').classList.add('show');
+
+    const noteEl = document.getElementById('w_capnote');
+    if(temp >= WAGE_CAP_SELF){
+      noteEl.style.display='block';
+      noteEl.textContent = '입력하신 보수월액이 상한선을 초과하여 본인부담 보험료가 월 ₩4,591,740으로 고정 적용되었습니다.';
+    } else if(temp <= WAGE_FLOOR_SELF){
+      noteEl.style.display='block';
+      noteEl.textContent = '산출 금액이 하한선 미만이어서 최저 보험료 월 ₩10,080이 적용되었습니다.';
+    } else {
+      noteEl.style.display='none';
+    }
+  }
+
+  // ---------- 소득월액보험료 ----------
+  function calcIncome(){
+    const fin = num('i_fin');
+    const biz = num('i_biz');
+    const rent = num('i_rent');
+    const rentReg = document.getElementById('i_rentReg').checked;
+    const pension = num('i_pension');
+    const wage2 = num('i_wage2');
+    const etc = num('i_etc');
+
+    const finReflected = fin > FIN_THRESHOLD ? fin : 0;
+    const rentAmt = rentIncomeAmount(rent, rentReg);
+    const sum = finReflected + biz + rentAmt + etc + pension*0.5 + wage2*0.5;
+    const excess = Math.max(0, sum - OUTSIDE_INCOME_DEDUCT);
+
+    let prem = 0;
+    if(excess > 0){
+      const monthly = excess / 12;
+      prem = Math.min(monthly * RATE, INCOME_CAP);
+    }
+    const ltc = prem * LTC_MULT;
+
+    document.getElementById('i_finVal').textContent = won(finReflected);
+    document.getElementById('i_finbadge').innerHTML = fin > FIN_THRESHOLD
+      ? '<span class="badge on">₩10,000,000 초과 — 전액반영</span>'
+      : '<span class="badge off">₩10,000,000 이하 — 0원</span>';
+    document.getElementById('i_rentVal').textContent = won(rentAmt);
+    document.getElementById('i_sumVal').textContent = won(sum);
+    document.getElementById('i_excessVal').textContent = won(excess);
+    document.getElementById('i_premVal').textContent = won(prem);
+    document.getElementById('i_ltcVal').textContent = won(ltc);
+    document.getElementById('i_totalVal').textContent = won(prem + ltc);
+    document.getElementById('incomeResult').classList.add('show');
+  }
+
+  // ---------- 지역가입자 ----------
+  function calcRegion(){
+    const fin = num('r_fin');
+    const biz = num('r_biz');
+    const rent = num('r_rent');
+    const rentReg = document.getElementById('r_rentReg').checked;
+    const pension = num('r_pension');
+    const etc = num('r_etc');
+    const propPrem = num('r_propPrem');
+
+    const finReflected = fin > FIN_THRESHOLD ? fin : 0;
+    const rentAmt = rentIncomeAmount(rent, rentReg);
+    const sum = finReflected + biz + rentAmt + etc + pension*0.5;
+
+    let incPrem = 0;
+    if(sum > REGION_MIN_INCOME){
+      const monthly = sum / 12;
+      incPrem = Math.min(monthly * RATE, INCOME_CAP);
+    }
+
+    let healthTotal = Math.max(incPrem + propPrem, REGION_FLOOR);
+    let ltc = healthTotal * LTC_MULT;
+
+    document.getElementById('r_finVal').textContent = won(finReflected);
+    document.getElementById('r_finbadge').innerHTML = fin > FIN_THRESHOLD
+      ? '<span class="badge on">₩10,000,000 초과 — 전액반영</span>'
+      : '<span class="badge off">₩10,000,000 이하 — 0원</span>';
+    document.getElementById('r_rentVal').textContent = won(rentAmt);
+    document.getElementById('r_sumVal').textContent = won(sum);
+    document.getElementById('r_incPrem').textContent = won(incPrem);
+    document.getElementById('r_propVal').textContent = won(propPrem);
+    document.getElementById('r_hIns').textContent = won(healthTotal);
+    document.getElementById('r_ltcVal').textContent = won(ltc);
+    document.getElementById('r_totalVal').textContent = won(healthTotal + ltc);
+    document.getElementById('regionResult').classList.add('show');
+  }
+
+  // ---------- 피부양자 판정 ----------
+  function calcDependent(){
+    const fin = num('d_fin');
+    const biz = num('d_biz');
+    const rent = num('d_rent');
+    const rentReg = document.getElementById('d_rentReg').checked;
+    const wage = num('d_wage');
+    const pension = num('d_pension');
+    const etc = num('d_etc');
+    const prop = num('d_prop');
+
+    const finReflected = fin > FIN_THRESHOLD ? fin : 0;
+    const rentAmt = rentIncomeAmount(rent, rentReg);
+    const sum = finReflected + biz + rentAmt + etc + pension + wage;
+
+    const incomeOk = sum <= OUTSIDE_INCOME_DEDUCT;
+    const rentDisqualify = rentAmt > 0;
+
+    let propOk, propNote;
+    if(prop <= 540000000){
+      propOk = true; propNote = '재산과표 ₩540,000,000 이하 — 소득요건만 충족하면 유지';
+    } else if(prop <= 900000000){
+      propOk = sum <= 10000000;
+      propNote = '재산과표 ₩540,000,000~₩900,000,000 — 소득 ₩10,000,000 이하일 때만 유지 (' + (propOk?'충족':'미충족') + ')';
+    } else {
+      propOk = false; propNote = '재산과표 ₩900,000,000 초과 — 소득과 무관하게 무조건 박탈';
+    }
+
+    const qualified = incomeOk && propOk && !rentDisqualify;
+
+    const banner = document.getElementById('d_verdict');
+    banner.classList.add('show');
+    if(qualified){
+      banner.className = 'verdict-banner show keep';
+      banner.textContent = '판정 결과: 피부양자 자격 유지 가능';
+    } else {
+      banner.className = 'verdict-banner show lose';
+      let reason = rentDisqualify ? '주택임대 사업소득 발생' : (!incomeOk ? '합산소득 ₩20,000,000 초과' : '재산 요건 미충족');
+      banner.textContent = '판정 결과: 피부양자 자격 박탈 (사유: ' + reason + ')';
+    }
+
+    document.getElementById('d_finVal').textContent = won(finReflected);
+    document.getElementById('d_finbadge').innerHTML = fin > FIN_THRESHOLD
+      ? '<span class="badge on">₩10,000,000 초과 — 전액반영</span>'
+      : '<span class="badge off">₩10,000,000 이하 — 0원</span>';
+    document.getElementById('d_rentVal').textContent = won(rentAmt) + (rentDisqualify ? ' (1원 초과로 즉시 박탈 사유)' : '');
+    document.getElementById('d_sumVal').textContent = won(sum);
+    document.getElementById('d_incomeCheck').textContent = incomeOk ? '충족' : '미충족';
+    document.getElementById('d_propCheck').textContent = propNote;
+    document.getElementById('dependentResult').classList.add('show');
+  }
+</script>
+
+</body>
+</html>
