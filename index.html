@@ -737,6 +737,20 @@
     document.getElementById('d_propCheck').textContent = propNote;
     document.getElementById('dependentResult').classList.add('show');
   }
+
+  // ---------- 입력 즉시 자동 재계산 (버튼을 누르지 않아도 결과가 항상 최신 상태로 갱신됨) ----------
+  function wireAuto(panelId, fn){
+    const panel = document.getElementById(panelId);
+    if(!panel) return;
+    panel.querySelectorAll('input').forEach(inp=>{
+      inp.addEventListener('input', fn);
+      inp.addEventListener('change', fn);
+    });
+  }
+  wireAuto('panel-wage', calcWage);
+  wireAuto('panel-income', calcIncome);
+  wireAuto('panel-region', calcRegion);
+  wireAuto('panel-dependent', calcDependent);
 </script>
 
 </body>
