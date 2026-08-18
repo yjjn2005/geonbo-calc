@@ -297,12 +297,19 @@
       </div>
 
       <div class="field">
-        <label>연간 주택임대 총수입금액</label>
+        <label>연간 주택(거주용) 임대 총수입금액</label>
         <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="i_rent" placeholder="0"></div>
+        <div class="hint">아파트·주택·오피스텔(주거용) 임대만 해당. 상가 등 상업용은 아래 별도 입력.</div>
       </div>
       <div class="check-field">
         <input type="checkbox" id="i_rentReg">
         <label for="i_rentReg" style="margin:0;">등록 임대사업자(지자체+세무서 모두 등록)</label>
+      </div>
+
+      <div class="field">
+        <label>연간 상업용(비주거용) 부동산임대소득 — 필요경비 차감 후</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="i_comrent" placeholder="0"></div>
+        <div class="hint">상가·오피스·창고 등 비주거용 임대는 주택임대 특례(60%/50% 필요경비율)가 적용되지 않고, 실제 지출한 필요경비(재산세·대출이자·중개수수료·수선비 등)를 뺀 순소득을 그대로 입력하세요. 전액(100%) 반영됩니다.</div>
       </div>
 
       <div class="field">
@@ -328,7 +335,8 @@
         <div class="result-head">계산 결과</div>
         <div class="result-body">
           <div class="result-line"><span class="lbl">금융소득 반영액<span id="i_finbadge"></span></span><span class="val" id="i_finVal">-</span></div>
-          <div class="result-line"><span class="lbl">임대소득금액(필요경비 차감후)</span><span class="val" id="i_rentVal">-</span></div>
+          <div class="result-line"><span class="lbl">주택임대소득금액(필요경비 차감후)</span><span class="val" id="i_rentVal">-</span></div>
+          <div class="result-line"><span class="lbl">상업용 임대소득(입력값 그대로)</span><span class="val" id="i_comrentVal">-</span></div>
           <div class="result-line"><span class="lbl">보수 외 종합소득 합계</span><span class="val" id="i_sumVal">-</span></div>
           <div class="result-line"><span class="lbl">₩20,000,000 초과분</span><span class="val" id="i_excessVal">-</span></div>
           <div class="result-line"><span class="lbl">소득월액보험료(월)</span><span class="val" id="i_premVal">-</span></div>
@@ -358,12 +366,19 @@
       </div>
 
       <div class="field">
-        <label>연간 주택임대 총수입금액</label>
+        <label>연간 주택(거주용) 임대 총수입금액</label>
         <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="r_rent" placeholder="0"></div>
+        <div class="hint">상가 등 상업용은 아래 별도 입력.</div>
       </div>
       <div class="check-field">
         <input type="checkbox" id="r_rentReg">
         <label for="r_rentReg" style="margin:0;">등록 임대사업자</label>
+      </div>
+
+      <div class="field">
+        <label>연간 상업용(비주거용) 부동산임대소득 — 필요경비 차감 후</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="r_comrent" placeholder="0"></div>
+        <div class="hint">상가·오피스 등은 주택임대 특례가 적용되지 않고 실제 필요경비를 뺀 순소득이 전액(100%) 반영됩니다.</div>
       </div>
 
       <div class="field">
@@ -408,7 +423,8 @@
         <div class="result-head">계산 결과</div>
         <div class="result-body">
           <div class="result-line"><span class="lbl">금융소득 반영액<span id="r_finbadge"></span></span><span class="val" id="r_finVal">-</span></div>
-          <div class="result-line"><span class="lbl">임대소득금액(필요경비 차감후)</span><span class="val" id="r_rentVal">-</span></div>
+          <div class="result-line"><span class="lbl">주택임대소득금액(필요경비 차감후)</span><span class="val" id="r_rentVal">-</span></div>
+          <div class="result-line"><span class="lbl">상업용 임대소득(입력값 그대로)</span><span class="val" id="r_comrentVal">-</span></div>
           <div class="result-line"><span class="lbl">연간 반영 합산소득</span><span class="val" id="r_sumVal">-</span></div>
           <div class="result-line"><span class="lbl">소득보험료(월)</span><span class="val" id="r_incPrem">-</span></div>
           <div class="result-line"><span class="lbl">재산 합산액(공제 후)</span><span class="val" id="r_propNet">-</span></div>
@@ -442,12 +458,19 @@
       </div>
 
       <div class="field">
-        <label>연간 주택임대 총수입금액</label>
+        <label>연간 주택(거주용) 임대 총수입금액</label>
         <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="d_rent" placeholder="0"></div>
+        <div class="hint">상가 등 상업용은 아래 별도 입력.</div>
       </div>
       <div class="check-field">
         <input type="checkbox" id="d_rentReg">
         <label for="d_rentReg" style="margin:0;">등록 임대사업자</label>
+      </div>
+
+      <div class="field">
+        <label>연간 상업용(비주거용) 부동산임대소득 — 필요경비 차감 후</label>
+        <div class="input-wrap"><span class="won">₩</span><input type="text" inputmode="numeric" id="d_comrent" placeholder="0"></div>
+        <div class="hint">실제 필요경비를 뺀 순소득이 전액(100%) 반영되며, 1원이라도 발생하면 다른 소득요건과 별개로 확인이 필요합니다.</div>
       </div>
 
       <div class="field">
@@ -480,7 +503,8 @@
         <div class="result-head">판정 근거</div>
         <div class="result-body">
           <div class="result-line"><span class="lbl">금융소득 반영액<span id="d_finbadge"></span></span><span class="val" id="d_finVal">-</span></div>
-          <div class="result-line"><span class="lbl">임대소득금액(필요경비 차감후)</span><span class="val" id="d_rentVal">-</span></div>
+          <div class="result-line"><span class="lbl">주택임대소득금액(필요경비 차감후)</span><span class="val" id="d_rentVal">-</span></div>
+          <div class="result-line"><span class="lbl">상업용 임대소득(입력값 그대로)</span><span class="val" id="d_comrentVal">-</span></div>
           <div class="result-line"><span class="lbl">합산소득(100% 반영)</span><span class="val" id="d_sumVal">-</span></div>
           <div class="result-line"><span class="lbl">소득 요건(₩20,000,000 이하)</span><span class="val" id="d_incomeCheck">-</span></div>
           <div class="result-line"><span class="lbl">재산 요건</span><span class="val" id="d_propCheck">-</span></div>
@@ -604,13 +628,14 @@
     const biz = num('i_biz');
     const rent = num('i_rent');
     const rentReg = document.getElementById('i_rentReg').checked;
+    const comrent = num('i_comrent');
     const pension = num('i_pension');
     const wage2 = num('i_wage2');
     const etc = num('i_etc');
 
     const finReflected = fin > FIN_THRESHOLD ? fin : 0;
     const rentAmt = rentIncomeAmount(rent, rentReg);
-    const sum = finReflected + biz + rentAmt + etc + pension*0.5 + wage2*0.5;
+    const sum = finReflected + biz + rentAmt + comrent + etc + pension*0.5 + wage2*0.5;
     const excess = Math.max(0, sum - OUTSIDE_INCOME_DEDUCT);
 
     let prem = 0;
@@ -625,6 +650,7 @@
       ? '<span class="badge on">₩10,000,000 초과 — 전액반영</span>'
       : '<span class="badge off">₩10,000,000 이하 — 0원</span>';
     document.getElementById('i_rentVal').textContent = won(rentAmt);
+    document.getElementById('i_comrentVal').textContent = won(comrent);
     document.getElementById('i_sumVal').textContent = won(sum);
     document.getElementById('i_excessVal').textContent = won(excess);
     document.getElementById('i_premVal').textContent = won(prem);
@@ -639,6 +665,7 @@
     const biz = num('r_biz');
     const rent = num('r_rent');
     const rentReg = document.getElementById('r_rentReg').checked;
+    const comrent = num('r_comrent');
     const pension = num('r_pension');
     const etc = num('r_etc');
     const propTax = num('r_propTax');
@@ -649,7 +676,7 @@
     // 소득 반영
     const finReflected = fin > FIN_THRESHOLD ? fin : 0;
     const rentAmt = rentIncomeAmount(rent, rentReg);
-    const sum = finReflected + biz + rentAmt + etc + pension*0.5;
+    const sum = finReflected + biz + rentAmt + comrent + etc + pension*0.5;
 
     // 소득보험료: 연 336만원 이하는 하한액(₩20,160) 고정, 초과 시 정률 계산 (시행령 별표4 단서)
     let incPrem;
@@ -675,6 +702,7 @@
       ? '<span class="badge on">₩10,000,000 초과 — 전액반영</span>'
       : '<span class="badge off">₩10,000,000 이하 — 0원</span>';
     document.getElementById('r_rentVal').textContent = won(rentAmt);
+    document.getElementById('r_comrentVal').textContent = won(comrent);
     document.getElementById('r_sumVal').textContent = won(sum);
     document.getElementById('r_incPrem').textContent = won(incPrem);
     document.getElementById('r_propNet').textContent = won(propNet);
@@ -692,6 +720,7 @@
     const biz = num('d_biz');
     const rent = num('d_rent');
     const rentReg = document.getElementById('d_rentReg').checked;
+    const comrent = num('d_comrent');
     const wage = num('d_wage');
     const pension = num('d_pension');
     const etc = num('d_etc');
@@ -699,7 +728,7 @@
 
     const finReflected = fin > FIN_THRESHOLD ? fin : 0;
     const rentAmt = rentIncomeAmount(rent, rentReg);
-    const sum = finReflected + biz + rentAmt + etc + pension + wage;
+    const sum = finReflected + biz + rentAmt + comrent + etc + pension + wage;
 
     const incomeOk = sum <= OUTSIDE_INCOME_DEDUCT;
     const rentDisqualify = rentAmt > 0;
@@ -732,6 +761,7 @@
       ? '<span class="badge on">₩10,000,000 초과 — 전액반영</span>'
       : '<span class="badge off">₩10,000,000 이하 — 0원</span>';
     document.getElementById('d_rentVal').textContent = won(rentAmt) + (rentDisqualify ? ' (1원 초과로 즉시 박탈 사유)' : '');
+    document.getElementById('d_comrentVal').textContent = won(comrent);
     document.getElementById('d_sumVal').textContent = won(sum);
     document.getElementById('d_incomeCheck').textContent = incomeOk ? '충족' : '미충족';
     document.getElementById('d_propCheck').textContent = propNote;
